@@ -2,7 +2,10 @@
 (() => {
   const el = id => document.getElementById(id);
   const board = el('fall-board'), ctx = board.getContext('2d');
-  const blue = '#0067d8', speed = 178;
+  const speed = 178;
+  const thumb = {name:'親', color:'#a44500'};
+  const fingers = [null, {name:'小', color:'#993469'}, {name:'薬', color:'#6746ac'},
+    {name:'人', color:'#00699e'}, thumb, thumb, thumb];
   const target = string => 157 + 23 * (string - 1);
   const tuning = [0, 64, 59, 55, 50, 45, 40];
   const intro = [[6,5,4,5],[5,4,3,4],[4,3,2,3],[5,4,3,4]];
@@ -36,7 +39,7 @@
         const fraction = introIndex >= 0 ? beat / count : beat * stepSize / beats;
         const at = e.t + duration * fraction;
         const first = group[0], y = mixed ? 245 : target(first.string);
-        rows.push({at,entry:at-(y+8)/speed,y,first,group,kind,shape,chord:e.c,lane:0});
+        rows.push({at,entry:at-(y+10)/speed,y,first,group,kind,shape,chord:e.c,lane:0});
       }
     }
     // Allocate each fret's entire overlapping cluster before laying out any part of it.
@@ -63,9 +66,10 @@
     ctx.font='600 '+size+'px -apple-system, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillStyle=color; ctx.fillText(value,x,y);
   }
-  function ball(x,y,r,open) {
-    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=open?'#fff':blue; ctx.fill();
-    if(open){ctx.strokeStyle=blue;ctx.lineWidth=2;ctx.stroke();}
+  function ball(x,y,r,open,color,mark='') {
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=open?'#fff':color; ctx.fill();
+    if(open){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();}
+    if(mark)label(mark,x,y+.4,open?color:'#fff',r*1.48);
   }
   function draw(t) {
     time=t;
@@ -76,7 +80,9 @@
     ctx.setTransform(w/440,0,0,h/310,0,0);ctx.clearRect(0,0,440,310);
     const width=(end-90)/columns, xpos=f=>f===0?62:90+(f-.5)*width;
     for(let s=1;s<=6;s++){
-      label(s+'弦',20,target(s),blue);line(42,target(s),end,target(s),'#858891',1+s*.12);
+      const finger=fingers[s];
+      label(s+'弦 '+finger.name,22,target(s),finger.color,12);
+      line(46,target(s),end,target(s),finger.color,1+s*.12);
     }
     for(let f=0;f<=columns;f++){
       const x=90+f*width;line(x,mixed?146:0,x,281,f===0?'#80858c':'#d8dce1',f===0?2:1);
@@ -94,7 +100,7 @@
         label(next.chord,180,112,'#1d1d1f',26);
         [...next.shape].forEach((f,k)=>{
           const y=target(6-k);
-          if(f==='x')label('×',62,y);else ball(xpos(Number(f)),y,6,f==='0');
+          if(f==='x')label('×',62,y);else ball(xpos(Number(f)),y,6,f==='0',fingers[6-k].color);
         });
       }
     }
@@ -102,13 +108,22 @@
     if(mixed){line(332,0,332,281,'#d8dce1');label('弾く',380,269);}
     for(let i=lo;i<score.length && score[i].at-t<1.65;i++){
       const n=score[i],y=n.y-(n.at-t)*speed;
-      if(y < -8)continue;
-      const lanes=n.cluster.ends.length,space=Math.min(19,(mixed?83:n.first.fret?width-4:40)/lanes);
+      if(y < -10)continue;
+      const lanes=n.cluster.ends.length,space=Math.min(mixed?80:27,(mixed?92:n.first.fret?width-4:44)/lanes);
       const x=(mixed?379:xpos(n.first.fret))+(n.lane-(lanes-1)/2)*space;
-      line(x,y,x,n.y,'#a8c7ed',1.25);
-      const half=lanes===1?12:Math.max(2,space/2-1);
-      line(x-half,n.y,x+half,n.y,blue,3);
-      ball(x,y,Math.min(7,Math.max(1.5,space/2-1)),n.kind==='single'&&n.first.fret===0);
+      const stroke = n.kind==='down'||n.kind==='up';
+      const group = n.kind==='together'?n.group:[n.first];
+      const slot = space / group.length;
+      for(const [j,note] of group.entries()){
+        const finger=fingers[note.string];
+        const color=stroke?'#374151':finger.color;
+        const cx=x+(j-(group.length-1)/2)*Math.min(22,slot);
+        line(cx,y,cx,n.y,color+'55',1.25);
+        const half=Math.min(12,Math.max(2,slot/2-1));
+        line(cx-half,n.y,cx+half,n.y,color,3);
+        const radius=Math.min(10,Math.max(1.5,slot/2-1));
+        ball(cx,y,radius,!stroke&&note.fret===0,color,stroke?(n.kind==='down'?'↓':'↑'):finger.name);
+      }
     }
   }
   function rebuild(){

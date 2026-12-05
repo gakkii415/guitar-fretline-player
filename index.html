@@ -23,8 +23,8 @@
           <div class="fall-panel">
             <div class="fall-options"><strong>落下譜</strong><select id="arrangement" aria-label="弾き方"><option value="pick">アルペジオ</option><option value="mixed">単音・同時弾き・ストローク</option></select></div>
             <p id="capo-label"></p><div class="fall-caption"><small>次に弾く音</small><strong id="fall-cue">準備中</strong></div>
-            <canvas id="fall-board" width="440" height="310" aria-label="上から1弦から6弦。玉の中心が横棒に重なる時に弾きます。"></canvas>
-            <p class="fall-help" id="fall-help"></p>
+            <canvas id="fall-board" width="440" height="310" aria-label="右手は6・5・4弦が親指、3弦が人差し指、2弦が薬指、1弦が小指。玉の中心が横棒に重なる時に弾きます。"></canvas>
+            <p class="fall-help" id="fall-help"></p><p class="fall-help">玉の文字は右手の指。親＝親指、人＝人差し指、薬＝薬指、小＝小指。</p>
             <button type="button" id="preview">動画なしで練習</button>
           </div>
           <details class="chord-reference"><summary>コードの流れを見る</summary><div id="cards"></div></details>
@@ -61,7 +61,7 @@
       </div>
     </div>
   </main>
-  <footer class="page-width"><span>ギター練習</span><!-- app-version:start --><small id="app-version">v2</small><!-- app-version:end --></footer>
-  <script src="catalog.js?v=21"></script><script src="full-songs.js?v=19"></script><script src="timed-scores.js?v=21"></script><script src="additional-songs.js?v=27"></script><script src="score-timing.js?v=19"></script><script src="guitar-audio.js?v=18"></script><script src="falling.js"></script><script src="app.js?v=28"></script>
+  <footer class="page-width"><span>ギター練習</span><!-- app-version:start --><small id="app-version">v3</small><!-- app-version:end --></footer>
+  <script src="catalog.js?v=21"></script><script src="full-songs.js?v=19"></script><script src="timed-scores.js?v=21"></script><script src="additional-songs.js?v=27"></script><script src="score-timing.js?v=19"></script><script src="guitar-audio.js?v=18"></script><script src="falling.js?v=3"></script><script src="app.js?v=28"></script>
 </body>
 </html>
