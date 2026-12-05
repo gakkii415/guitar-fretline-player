@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f5f5f7">
-  <title>楽器演奏アプリ｜ギター練習</title>
+  <title>Fretline｜ギター落下譜</title>
   <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
@@ -20,8 +20,14 @@
     <div class="practice-band">
       <div class="practice-layout page-width">
         <section class="chord-section" aria-label="演奏するコード">
-          <div id="cards"></div>
-          <p class="diagram-guide">○ 開放弦 <span>× 弾かない弦</span><span>人・中・薬・小 ＝ 押さえる指</span><span>上：1弦（細）／下：6弦（太）</span></p>
+          <div class="fall-panel">
+            <div class="fall-options"><strong>落下譜</strong><select id="arrangement" aria-label="弾き方"><option value="pick">アルペジオ</option><option value="mixed">単音・同時弾き・ストローク</option></select></div>
+            <p id="capo-label"></p><div class="fall-caption"><small>次に弾く音</small><strong id="fall-cue">準備中</strong></div>
+            <canvas id="fall-board" width="440" height="310" aria-label="上から1弦から6弦。玉の中心が横棒に重なる時に弾きます。"></canvas>
+            <p class="fall-help" id="fall-help"></p>
+            <button type="button" id="preview">動画なしで練習</button>
+          </div>
+          <details class="chord-reference"><summary>コードの流れを見る</summary><div id="cards"></div></details>
         </section>
         <section class="playback" aria-label="再生と練習設定">
           <div class="section-label"><h2>曲に合わせて弾く</h2><a id="watch" target="_blank" rel="noopener">YouTubeで開く <span aria-hidden="true">↗</span></a></div>
@@ -38,8 +44,8 @@
             </div>
           </section>
           <section class="practice-setting" aria-labelledby="guitar-label">
-            <div class="setting-heading"><h2 id="guitar-label">コードのガイド音</h2><button id="guitar-toggle" role="switch" aria-checked="false" aria-labelledby="guitar-label">オフ</button></div>
-            <p id="guitar-status" class="setting-help" role="status">コードが変わるときに、電子音で一度鳴らします。</p>
+            <div class="setting-heading"><h2 id="guitar-label">落下譜のガイド音</h2><button id="guitar-toggle" role="switch" aria-checked="false" aria-labelledby="guitar-label">オフ</button></div>
+            <p id="guitar-status" class="setting-help" role="status">玉が横棒に届くタイミングで鳴らします。</p>
             <div class="guitar-volume"><label for="guitar-volume">音量</label><input id="guitar-volume" type="range" min="0" max="100" value="70" disabled><output id="guitar-volume-value" for="guitar-volume">70%</output></div>
           </section>
           <div class="controls">
@@ -55,7 +61,7 @@
       </div>
     </div>
   </main>
-  <footer class="page-width"><span>ギター練習</span><!-- app-version:start --><small id="app-version">v1</small><!-- app-version:end --></footer>
-  <script src="catalog.js?v=21"></script><script src="full-songs.js?v=19"></script><script src="timed-scores.js?v=21"></script><script src="additional-songs.js?v=27"></script><script src="score-timing.js?v=19"></script><script src="guitar-audio.js?v=18"></script><script src="app.js?v=28"></script>
+  <footer class="page-width"><span>ギター練習</span><!-- app-version:start --><small id="app-version">v2</small><!-- app-version:end --></footer>
+  <script src="catalog.js?v=21"></script><script src="full-songs.js?v=19"></script><script src="timed-scores.js?v=21"></script><script src="additional-songs.js?v=27"></script><script src="score-timing.js?v=19"></script><script src="guitar-audio.js?v=18"></script><script src="falling.js"></script><script src="app.js?v=28"></script>
 </body>
 </html>

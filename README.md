@@ -1,2 +1,6 @@
-# guitar-fretline-player
-コード譜版を基に、YouTubeに合わせて落下する音符でギターを練習する独立版。
+# ギター落下譜
+YouTubeの再生位置に同期し、アルペジオ、同時弾き、ストロークを練習できます。元のコード譜版と曲データ・再生処理を共有する構成で、独立して公開します。落下する音はコード進行に合わせた練習用伴奏です。
+
+曲と同期位置は catalog.js、full-songs.js、additional-songs.js、timed-scores.js、score-timing.js を使用します。落下譜の組み立てと表示は falling.js にまとめています。
+
+テストは `node --test tests/*.test.cjs` と `python3 -m unittest discover -s tests -p '*_test.py'` で実行できます。

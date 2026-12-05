@@ -28,12 +28,7 @@ def read_version(text):
     return int(matches[0][1])
 
 
-def version_task(base, fix):
-    path = Path(TARGET)
-    current = path.read_text(encoding='utf-8')
-    actual = read_version(current)
-    old = git('show', f'{base}:{TARGET}').decode('utf-8')
-    previous = read_version(old)
+def version_changes(base, old, current):
     changed = False
     # Include staged, unstaged and new files; exclude ignored files and version-only changes.
     names = set(git('diff', '--name-only', '-z', base, '--').split(b'\0'))
@@ -41,7 +36,65 @@ def version_task(base, fix):
     for name in names - {b''}:
         if name.decode() != TARGET or REGION.sub('<VERSION>', old) != REGION.sub('<VERSION>', current):
             changed = True
-    expected = previous + int(changed)
+    return changed
+
+
+def is_ancestor(ancestor, descendant):
+    result = subprocess.run(['git', 'merge-base', '--is-ancestor', ancestor, descendant],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if result.returncode not in (0, 1):
+        raise ValueError('バージョン検査: Gitの履歴を確認できません。')
+    return result.returncode == 0
+
+
+def published_upstream():
+    """Use a configured remote-tracking ref; callers must fetch before checking."""
+    branch = git('symbolic-ref', '--quiet', '--short', 'HEAD').decode().strip()
+
+    def config(key):
+        result = subprocess.run(['git', 'config', '--get', key], capture_output=True, text=True)
+        if result.returncode == 1:
+            return None
+        if result.returncode != 0:
+            raise ValueError('バージョン検査: 追跡先の設定を確認できません。')
+        return result.stdout.strip()
+
+    remote = config(f'branch.{branch}.remote')
+    merge = config(f'branch.{branch}.merge')
+    if remote is None and merge is None:
+        return None
+    if not remote or remote == '.' or not merge:
+        raise ValueError('バージョン検査: 公開先のリモート追跡ブランチを設定してください。')
+    try:
+        git('remote', 'get-url', remote)
+        ref = git('rev-parse', '--symbolic-full-name', '@{upstream}').decode().strip()
+        if not ref.startswith(f'refs/remotes/{remote}/'):
+            raise ValueError('バージョン検査: ローカルブランチを公開済みの追跡先として使えません。')
+        return git('rev-parse', '--verify', '@{upstream}^{commit}').decode().strip()
+    except subprocess.CalledProcessError:
+        raise ValueError('バージョン検査: 設定済みの追跡先を解決できません。fetchと設定を確認してください。') from None
+
+
+def version_task(base, fix):
+    path = Path(TARGET)
+    current = path.read_text(encoding='utf-8')
+    actual = read_version(current)
+    old = git('show', f'{base}:{TARGET}').decode('utf-8')
+    previous = read_version(old)
+    expected = previous + int(version_changes(base, old, current))
+    published = published_upstream()
+    # Keep the original task base. Concurrent, already-published tasks are counted
+    # only after their commits are integrated; never roll their versions back.
+    if published and not is_ancestor(base, published) and not is_ancestor(published, base):
+        raise ValueError('バージョン検査: 開始時と追跡先の履歴が分岐しています。公開先と履歴を確認してください。')
+    if published and is_ancestor(base, published):
+        if not is_ancestor(published, 'HEAD'):
+            raise ValueError('バージョン検査: 追跡先に新しい更新があります。先に取り込み、同じ --base で再検査してください。')
+        upstream_text = git('show', f'{published}:{TARGET}').decode('utf-8')
+        upstream_version = read_version(upstream_text)
+        if upstream_version < previous:
+            raise ValueError('バージョン検査: 追跡先の表示バージョンが開始時より古くなっています。')
+        expected = max(expected, upstream_version + int(version_changes(published, upstream_text, current)))
     if fix and actual != expected:
         path.write_text(REGION.sub(lambda _: region(expected), current), encoding='utf-8')
         actual = read_version(path.read_text(encoding='utf-8'))
@@ -196,7 +249,11 @@ def githack_task(base, fix):
 
 # Each task takes (base_commit, fix). Raise on failure; return only after verification.
 # Add new mandatory tasks here. No new configuration file is necessary.
-TASKS = [('display-version', version_task), ('gas-sharing', gas_share_task), ('githack-preview', githack_task)]
+def score_reference_task(base, fix):
+    subprocess.run(["node", "--test", "tests/score-reference.test.cjs"], check=True)
+
+
+TASKS = [('score-reference', score_reference_task), ('display-version', version_task), ('gas-sharing', gas_share_task), ('githack-preview', githack_task)]
 
 
 def main():
