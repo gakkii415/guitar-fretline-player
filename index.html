@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>楽器演奏アプリ｜ギター練習</title>
+  <link rel="stylesheet" href="style.css?v=28">
+</head>
+<body>
+  <main>
+    <header class="song-header page-width">
+      <div class="song-info"><h1 id="song-title"></h1><span id="artist"></span></div>
+      <div class="song-picker">
+        <span class="select-action" aria-hidden="true">曲を選ぶ <svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></span>
+        <select id="song" aria-label="練習曲を選ぶ"></select>
+      </div>
+    </header>
+    <div class="practice-band">
+      <div class="practice-layout page-width">
+        <section class="chord-section" aria-label="演奏するコード">
+          <div id="cards"></div>
+          <p class="diagram-guide">○ 開放弦 <span>× 弾かない弦</span><span>人・中・薬・小 ＝ 押さえる指</span><span>上：1弦（細）／下：6弦（太）</span></p>
+        </section>
+        <section class="playback" aria-label="再生と練習設定">
+          <div class="section-label"><h2>曲に合わせて弾く</h2><a id="watch" target="_blank" rel="noopener">YouTubeで開く <span aria-hidden="true">↗</span></a></div>
+          <div class="video"><iframe id="player" title="楽曲のYouTubeプレーヤー" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+          <p id="msg" role="status">動画の再生ボタンを押してください。</p>
+          <section class="practice-setting" aria-labelledby="speed-label">
+            <h2 id="speed-label">再生速度</h2>
+            <div class="speed-buttons" role="group" aria-label="再生速度">
+              <button data-rate="0.5" aria-pressed="false" disabled>0.5倍</button>
+              <button data-rate="0.75" aria-pressed="false" disabled>0.75倍</button>
+              <button data-rate="1" aria-pressed="true" disabled>1倍</button>
+              <button data-rate="1.5" aria-pressed="false" disabled>1.5倍</button>
+              <button data-rate="2" aria-pressed="false" disabled>2倍</button>
+            </div>
+          </section>
+          <section class="practice-setting" aria-labelledby="guitar-label">
+            <div class="setting-heading"><h2 id="guitar-label">コードのガイド音</h2><button id="guitar-toggle" role="switch" aria-checked="false" aria-labelledby="guitar-label">オフ</button></div>
+            <p id="guitar-status" class="setting-help" role="status">コードが変わるときに、電子音で一度鳴らします。</p>
+            <div class="guitar-volume"><label for="guitar-volume">音量</label><input id="guitar-volume" type="range" min="0" max="100" value="70" disabled><output id="guitar-volume-value" for="guitar-volume">70%</output></div>
+          </section>
+          <div class="controls">
+            <label for="jump">練習する部分</label>
+            <div class="buttons"><select id="jump" aria-label="練習する部分"></select><button id="go" disabled>ここから再生</button></div>
+          </div>
+          <div class="adjust">
+            <div class="adjust-heading"><span>表示タイミング</span><span class="adjust-help">0.1秒ずつ調整</span></div>
+            <p id="score-evidence"></p>
+            <div class="adjust-controls"><button id="early">早める</button><output id="offset" aria-live="polite"></output><button id="late">遅らせる</button></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="page-width"><span>ギター練習</span><!-- app-version:start --><small id="app-version">v28</small><!-- app-version:end --></footer>
+  <script src="catalog.js?v=21"></script><script src="full-songs.js?v=19"></script><script src="timed-scores.js?v=21"></script><script src="additional-songs.js?v=27"></script><script src="score-timing.js?v=19"></script><script src="guitar-audio.js?v=18"></script><script src="app.js?v=28"></script>
+</body>
+</html>
