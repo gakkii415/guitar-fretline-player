@@ -8,7 +8,7 @@ for (const file of ['catalog.js','full-songs.js','timed-scores.js','additional-s
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context);
 }
 const {songs, timedScores, shapes} = vm.runInContext('({songs,timedScores,shapes})',context);
-const legacy = new Set('one-last-kiss moves-like-jagger payphone the-middle tie-me-down happy-now yoru-odoriko hadaka-live seven-explicit k-bump'.split(' '));
+const legacy = new Set('one-last-kiss moves-like-jagger payphone the-middle tie-me-down yoru-odoriko hadaka-live seven-explicit k-bump'.split(' '));
 function pitch(name) {
   const note = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[name[0]];
   return (note + ({'#':1,'♭':-1,b:-1}[name[1]] || 0) + 12) % 12;
