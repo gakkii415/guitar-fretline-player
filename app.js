@@ -161,7 +161,16 @@ last=-1;lastRaw=null;contentTime=0;syncing=false;save('practice-song',song.id);$
  let prev='';for(const e of events){if(e.part!==prev&&e.c!=='終了'&&e.c!=='待機')$('jump').add(new Option(fmt(e.t)+'　'+e.part,e.t));prev=e.part;}
  mountPlayer();
  adjust(0);render(0);$('msg').textContent='動画の再生ボタンを押してください。';}
-for(const s of songs)$('song').add(new Option(s.title,s.id));$('song').onchange=()=>choose($('song').value);choose(read('practice-song'));
+for(const s of songs)$('song').add(new Option(s.title,s.id));
+$('song').add(new Option('クリスマスソング / back number（外部譜面）','external-christmas'));
+$('song').onchange=()=>{
+ const picker=$('song');
+ if(picker.value!=='external-christmas')return choose(picker.value);
+ picker.value=song.id;
+ player?.pauseVideo?.();
+ $('christmas-score').showModal();
+};
+choose(read('practice-song'));
 $('early').onclick=()=>adjust(.1);$('late').onclick=()=>adjust(-.1);
 $('go').onclick=()=>{if(!ready)return;guitar.stop();const t=Number($('jump').value);player.seekTo(t,true);player.playVideo();tick(false);};
 function refreshRates(){

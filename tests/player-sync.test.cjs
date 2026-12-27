@@ -167,3 +167,14 @@ test('falling arrangements follow the recording, switch gestures and load for ev
    assert.equal(a.run("songs.every(s=>{choose(s.id);$('arrangement').value='"+mode+"';$('arrangement').onchange();return guitar.timeline.length>0 && guitar.timeline.every((e,i,a)=>e.notes.every(Number.isFinite)&&(!i||a[i-1].time<e.time));})"),true);
  }
 });
+
+test('external Christmas score keeps the previous practice selection',()=>{
+ const a=app(),picker=a.element('song'),before=picker.value;
+ let opened=false;
+ a.element('christmas-score').showModal=()=>{opened=true};
+ picker.value='external-christmas';
+ picker.onchange();
+ assert.ok(opened);
+ assert.equal(picker.value,before);
+ assert.equal(a.run('song.id'),before);
+});

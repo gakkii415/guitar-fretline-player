@@ -68,3 +68,12 @@ svg text{text-anchor:middle;dominant-baseline:central;font-family:inherit}
 @media(max-width:360px){.page-width{width:calc(100% - 28px)}.song-info h1{font-size:24px}.chord{padding-inline:12px}.buttons{gap:8px}#go{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .fall-panel{background:#fff;padding:clamp(14px,3vw,28px);border-radius:14px}.fall-options,.fall-caption{display:flex;align-items:center;justify-content:space-between;gap:10px}.fall-options strong{font-size:20px}.fall-options select{background:white;border:1px solid #c5c6cb;border-radius:8px;padding:7px;font:inherit;max-width:75%}#capo-label,.fall-help{font-size:13px;color:#53545c}.fall-caption{border-top:2px solid #202125;margin-top:12px;padding-top:12px;justify-content:flex-start}.fall-caption small{color:#60616b}.fall-caption strong{font-size:clamp(16px,3.5vw,25px)}#fall-board{width:100%;display:block;aspect-ratio:440/310}.fall-help{line-height:1.6;margin:7px 0 12px}.chord-reference{margin:12px 0}.chord-reference summary{padding:12px 0;cursor:pointer}.fall-panel button{color:#0066cc;border:1px solid #a8c7ed;background:white;padding:8px 14px;border-radius:8px;font:inherit}#app-version{font-size:12px}
+
+#christmas-score{width:min(390px,90vw);padding:26px;border:0;border-radius:22px;color:var(--ink)}
+#christmas-score::backdrop{background:#10172266}
+#christmas-score h2{margin:6px 0;font-size:21px}
+#christmas-score small,#christmas-score p{color:var(--muted);line-height:1.65;font-size:14px}
+#christmas-score p:first-of-type{margin:0;color:var(--link);font-weight:600}
+#christmas-score a,#christmas-score button{display:block;width:100%;text-align:center;padding:13px;border:0;border-radius:24px;font-size:15px;cursor:pointer}
+#christmas-score a{background:var(--blue);color:white;text-decoration:none}
+#christmas-score button{background:transparent;color:var(--link);margin-top:5px}
