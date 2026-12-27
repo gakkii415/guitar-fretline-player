@@ -33,7 +33,7 @@ function app(withFalling=false){
   this.destroy=()=>{};players.push(this);
  }};
  vm.createContext(context);
- for(const file of ['catalog.js','full-songs.js','timed-scores.js','additional-songs.js','score-timing.js','guitar-audio.js',...(withFalling?['falling.js']:[]),'app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context,{filename:file});
+ for(const file of ['catalog.js','full-songs.js','timed-scores.js','additional-songs.js','score-timing.js','guitar-audio.js','local-voicings.js','local-score.js',...(withFalling?['falling.js']:[]),'app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context,{filename:file});
  const run=code=>vm.runInContext(code,context);
  const current=()=>players.at(-1);
  const ready=()=>current().options.events.onReady({target:current()});
@@ -168,13 +168,41 @@ test('falling arrangements follow the recording, switch gestures and load for ev
  }
 });
 
-test('external Christmas score keeps the previous practice selection',()=>{
+test('opening the local score picker keeps the previous practice selection',()=>{
  const a=app(),picker=a.element('song'),before=picker.value;
  let opened=false;
  a.element('christmas-score').showModal=()=>{opened=true};
- picker.value='external-christmas';
+ picker.value='back-number-christmas';
  picker.onchange();
  assert.ok(opened);
  assert.equal(picker.value,before);
  assert.equal(a.run('song.id'),before);
+});
+
+test('a local exercise follows the selected recording, pause and end',async()=>{
+ const a=app(true), picker=a.element('song'), dialog=a.element('christmas-score');
+ dialog.showModal=()=>{dialog.open=true};
+ dialog.close=()=>{dialog.open=false};
+ picker.value='back-number-christmas';picker.onchange();
+ const input=a.element('score-file');
+ input.files=[{size:3,text:async()=>'{}'}];
+ await input.onchange();
+ assert.ok(a.element('score-feedback').textContent);
+ assert.ok(dialog.open);
+ const exercise={video:'testFile123',points:[[0,4,'E'],[4,8,'N.C.']],end:[8,12]};
+ input.files=[{size:100,text:async()=>JSON.stringify(exercise)}];
+ await input.onchange();
+ assert.equal(dialog.open,false);
+ assert.equal(a.current().video,exercise.video);
+ a.ready();
+ assert.equal(a.current().cued.startSeconds,1);
+ a.state(1,4.5);
+ assert.equal(a.run('events[position(contentTime)].c'),'C');
+ assert.equal(a.run('guitar.timeline.find(e=>e.notes.length).time'),4);
+ a.state(2,9);
+ assert.equal(a.run('contentTime'),4.5);
+ a.state(1,8.5);
+ assert.equal(a.run('events[position(contentTime)].c'),'休み');
+ a.state(1,12);
+ assert.equal(a.run('events[position(contentTime)].c'),'終了');
 });

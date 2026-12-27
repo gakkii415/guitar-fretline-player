@@ -74,6 +74,10 @@ svg text{text-anchor:middle;dominant-baseline:central;font-family:inherit}
 #christmas-score h2{margin:6px 0;font-size:21px}
 #christmas-score small,#christmas-score p{color:var(--muted);line-height:1.65;font-size:14px}
 #christmas-score p:first-of-type{margin:0;color:var(--link);font-weight:600}
-#christmas-score a,#christmas-score button{display:block;width:100%;text-align:center;padding:13px;border:0;border-radius:24px;font-size:15px;cursor:pointer}
-#christmas-score a{background:var(--blue);color:white;text-decoration:none}
-#christmas-score button{background:transparent;color:var(--link);margin-top:5px}
+#christmas-score button{display:block;width:100%;padding:12px;border:0;background:transparent;color:var(--link);font-size:15px}
+#christmas-score button[hidden]{display:none}
+#christmas-score #select-score{background:var(--blue);color:white}
+#christmas-score .file-note{font-size:13px}
+#christmas-score #score-feedback,#christmas-score #forget-score{color:#ac2924}
+#christmas-score #score-feedback:empty{display:none}
+#score-evidence .edit-score{color:var(--link);font-size:13px;border:0;padding:0;background:transparent}

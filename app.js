@@ -145,16 +145,23 @@ function tick(animate=true){
  guitar.sync(raw+shift,rate);
 }
 function adjust(delta){shift=Math.max(-10,Math.min(10,Math.round((shift+delta)*10)/10));save('sync:'+song.id,shift);$('offset').textContent=shift===0?'標準':Math.abs(shift).toFixed(1)+'秒'+(shift>0?'早':'遅');updateStartOption();guitar.stop();render(contentTime);}
-function choose(id){song=songs.find(s=>s.id===id)||songs[0];events=song.events;
+function choose(id){
+ song=localSong && id===localSong.id ? localSong : songs.find(s=>s.id===id)||songs[0];
+ events=song.events;
  const evidence=$('score-evidence'),ref=timedScores[song.id];
- if(ref){const link=document.createElement('a');link.href=ref.source;link.target='_blank';link.rel='noopener';link.textContent='同じ動画の同期譜';evidence.replaceChildren(link);}
+ if(song===localSong){
+  const edit=document.createElement('button');
+  edit.type='button';edit.className='edit-score';edit.onclick=openScore;
+  edit.textContent='カポ4 · '+(temporary?'今回のみ':'保存済み')+' · 同期譜を管理';
+  evidence.replaceChildren(edit);
+ }else if(ref){const link=document.createElement('a');link.href=ref.source;link.target='_blank';link.rel='noopener';link.textContent='同じ動画の同期譜';evidence.replaceChildren(link);}
  else evidence.textContent='従来の譜面データ';
  song.displayFrets=Math.max(5,...events.flatMap(e=>fingerings()[e.c]?[...fingerings()[e.c][0]].filter(v=>v!=='x').map(v=>song.capo+Number(v)):[]));
  song.displayStart=song.capo?Math.max(1,Math.min(song.capo,song.displayFrets-4)):1;
 last=-1;lastRaw=null;contentTime=0;syncing=false;save('practice-song',song.id);$('song').value=song.id;
  guitar.setSong(events,fingerings(),song.capo);
  window.Falling?.select(song, fingerings());
- $('song-title').textContent=song.title;$('artist').textContent=song.artist;document.title=song.title+'｜Fretline';
+ $('song-title').textContent=song.title;$('artist').textContent=song.artist+(song===localSong?' · カポ4':'');document.title=song.title+'｜Fretline';
  shift=Number(read('sync:'+song.id)??(song.id==='odoriko'?read('odoriko-sync'):0))||0;
  const start=practiceStart();
  $('watch').href='https://www.youtube.com/watch?v='+song.video;$('jump').replaceChildren(new Option(start>0?'最初のコードの3秒前':'0:00　最初から',String(start)));
@@ -162,14 +169,87 @@ last=-1;lastRaw=null;contentTime=0;syncing=false;save('practice-song',song.id);$
  mountPlayer();
  adjust(0);render(0);$('msg').textContent='動画の再生ボタンを押してください。';}
 for(const s of songs)$('song').add(new Option(s.title,s.id));
-$('song').add(new Option('クリスマスソング / back number（外部譜面）','external-christmas'));
+const practiceTrack={id:'back-number-christmas',title:'クリスマスソング',artist:'back number'};
+const practiceKey='guitar:timed-score:v1:'+practiceTrack.id;
+const localOption=new Option('',practiceTrack.id);
+$('song').add(localOption);
+const dialog=$('christmas-score'),input=$('score-file'),feedback=$('score-feedback');
+let localSong=null,stored=null,temporary=false;
+
+function optionLabel(){
+ localOption.text=practiceTrack.title+' / '+practiceTrack.artist+(localSong?'':'（同期譜を選択）');
+}
+function restoreScore(){
+ const data=read(practiceKey);
+ if(temporary || (localSong && data===stored))return;
+ localSong=null; stored=null;
+ if(data){
+  try{
+   localSong=LocalScore.parse(data,practiceTrack).song;
+   stored=data;
+  }catch{/* Keep the existing catalog usable if a stored score is corrupt. */}
+ }
+ optionLabel();
+}
+function openScore(){
+ player?.pauseVideo?.();
+ window.Falling?.stopPreview();
+ guitar.stop();
+ feedback.textContent='';
+ $('forget-score').hidden=!localSong;
+ $('select-score').textContent=localSong?'別の同期譜を選ぶ':'同期譜を選ぶ';
+ dialog.showModal();
+}
 $('song').onchange=()=>{
  const picker=$('song');
- if(picker.value!=='external-christmas')return choose(picker.value);
- picker.value=song.id;
- player?.pauseVideo?.();
- $('christmas-score').showModal();
+ if(picker.value===practiceTrack.id){
+  restoreScore();
+  if(!localSong){picker.value=song.id;openScore();return;}
+ }
+ choose(picker.value);
 };
+$('select-score').onclick=()=>input.click();
+input.onchange=async()=>{
+ const file=input.files[0];
+ if(!file)return;
+ input.value='';
+ feedback.textContent='同期譜を確認しています…';
+ $('select-score').disabled=true;
+ try{
+  if(file.size>LocalScore.limit)throw new Error('5MB以下の同期譜を選んでください。');
+  const text=await file.text();
+  if(!dialog.open)return;
+  const parsed=LocalScore.parse(text,practiceTrack);
+  localSong=parsed.song;
+  stored=parsed.saved;
+  save(practiceKey,stored);
+  temporary=read(practiceKey)!==stored;
+  optionLabel();
+  dialog.close();
+  choose(localSong.id);
+ }catch(error){
+  feedback.textContent=error instanceof SyntaxError?'同期譜の形式を確認してください。':error.message;
+ }finally{
+  $('select-score').disabled=false;
+ }
+};
+$('forget-score').onclick=()=>{
+ if(!window.confirm('このブラウザの両方の練習画面から、読み込んだ同期譜を削除しますか？'))return;
+ try{localStorage.removeItem(practiceKey);}
+ catch{if(!temporary){feedback.textContent='保存した同期譜を削除できませんでした。';return;}}
+ localSong=null;stored=null;temporary=false;
+ optionLabel();
+ dialog.close();
+ if(song.id===practiceTrack.id)choose(songs[0].id);
+};
+window.addEventListener?.('storage',event=>{
+ if(event.key!==practiceKey || temporary)return;
+ const active=song===localSong;
+ restoreScore();
+ if(dialog.open)dialog.close();
+ if(active)choose(localSong?.id || songs[0].id);
+});
+restoreScore();
 choose(read('practice-song'));
 $('early').onclick=()=>adjust(.1);$('late').onclick=()=>adjust(-.1);
 $('go').onclick=()=>{if(!ready)return;guitar.stop();const t=Number($('jump').value);player.seekTo(t,true);player.playVideo();tick(false);};
